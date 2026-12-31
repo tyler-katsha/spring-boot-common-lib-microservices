@@ -60,9 +60,8 @@ jobs:
             ${{ matrix.service }}/pom.xml
 
       - name: Install common-lib to local maven repo
-        working-directory: common-lib
-        run: mvn -B install -DskipTests
+        run: mvn -B -pl common-lib -am install -DskipTests
 
       - name: Run unit & integration tests (Maven verify)
         working-directory: ${{ matrix.service }}
-        run: mvn -B verify
+        run: mvn -B -pl ${{ matrix.service }} verify
