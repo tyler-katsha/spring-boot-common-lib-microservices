@@ -1,0 +1,9 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: order-service
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{correlationId:-}]"
