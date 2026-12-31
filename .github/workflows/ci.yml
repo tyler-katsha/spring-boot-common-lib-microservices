@@ -1,0 +1,68 @@
+name: Mini Ecommerce
+
+on:
+  push:
+    branches: [main,develop]
+  pull_request:
+    branches: [main,develop]
+
+concurrency:
+  group: ${{github.workflow}} - ${{github.ref}}
+  cancel-in-progress: true
+
+jobs:
+  common-lib:
+    name: Common Library (Shared Contracts)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: common-lib
+
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: common-lib/pom.xml
+
+      - name: Run unit & integration tests (Maven verify)
+        run: mvn -B verify
+
+  services:
+    name: ${{ matrix.service }} (Unit + Integration Test)
+    needs: common-lib
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        service:
+          - inventory-service
+          - order-service
+          - notification-service
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: |
+            common-lib/pom.xml 
+            ${{ matrix.service }}/pom.xml
+
+      - name: Install common-lib to local maven repo
+        working-directory: common-lib
+        run: mvn -B install -DskipTests
+
+      - name: Run unit & integration tests (Maven verify)
+        working-directory: ${{ matrix.service }}
+        run: mvn -B verify
