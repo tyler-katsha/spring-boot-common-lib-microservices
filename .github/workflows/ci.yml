@@ -64,5 +64,4 @@ jobs:
         run: mvn -B -pl common-lib -am install -DskipTests
 
       - name: Run unit & integration tests (Maven verify)
-        working-directory: ${{ matrix.service }}
         run: mvn -B -pl ${{ matrix.service }} verify
